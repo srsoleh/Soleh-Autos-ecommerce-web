@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | SOLEH AUTOS</title>
+  <link rel="stylesheet" href="/static/css/output.css?v=soleh2" />
+</head>
+<body class="min-h-screen flex flex-col bg-[#f3f4f6] text-slate-900">
+  <div id="navbar-root"></div>
+
+  <!-- Studio Charcoal Admin Header + Compact 3D Car -->
+  <section class="relative bg-gradient-to-br from-[#111318] via-[#151922] to-[#1e2430] text-white py-6 overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_72%_52%,rgba(230,57,70,0.15),transparent_55%)] pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+      <div class="lg:col-span-5 space-y-5">
+        <div>
+          <p class="text-xs uppercase tracking-[0.25em] text-[#f87171]">Admin Console</p>
+          <h1 class="font-serif italic font-bold text-3xl sm:text-4xl mt-1">Showroom Dashboard</h1>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="/admin-orders.html" class="px-5 py-2.5 rounded-lg border border-white/30 text-xs font-semibold hover:bg-white hover:text-[#111318] transition">
+            Manage Orders
+          </a>
+          <a href="/admin-cars.html" class="px-5 py-2.5 rounded-lg bg-[#e63946] text-white text-xs font-semibold hover:bg-[#d62839] transition">
+            Manage Cars
+          </a>
+        </div>
+      </div>
+      <div class="lg:col-span-7">
+        <div id="showroom-3d-admin"></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+    <!-- KPI Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Orders</p>
+        <p id="stat-total" class="text-3xl font-bold text-slate-900 mt-2">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-amber-600">Pending</p>
+        <p id="stat-pending" class="text-3xl font-bold text-slate-900 mt-2">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Confirmed</p>
+        <p id="stat-confirmed" class="text-3xl font-bold text-slate-900 mt-2">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-sky-600">Paid</p>
+        <p id="stat-paid" class="text-3xl font-bold text-slate-900 mt-2">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Delivered</p>
+        <p id="stat-delivered" class="text-3xl font-bold text-slate-900 mt-2">0</p>
+      </div>
+      <div class="bg-[#111318] text-white rounded-2xl p-5 shadow-md border border-white/10">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-300">Revenue</p>
+        <p id="stat-revenue" class="text-2xl font-bold mt-2">PKR 0</p>
+        <p class="text-[11px] text-slate-400 mt-1">Confirmed, Paid &amp; Delivered</p>
+      </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="font-bold text-lg text-slate-900">Recent Orders</h2>
+        <a href="/admin-orders.html" class="text-xs font-semibold text-[#0b111e] hover:underline">View All &rarr;</a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-6 py-3">Order</th>
+              <th class="px-6 py-3">Customer</th>
+              <th class="px-6 py-3">Items</th>
+              <th class="px-6 py-3">Total</th>
+              <th class="px-6 py-3">Status</th>
+            </tr>
+          </thead>
+          <tbody id="recent-orders-body" class="divide-y divide-slate-100">
+            <tr><td colspan="5" class="px-6 py-6 text-center text-slate-500">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="/static/js/app.js?v=soleh6"></script>
+  <script src="/static/js/three.min.js"></script>
+  <script src="/static/js/car3d.js?v=soleh6"></script>
+  <script>
+    async function loadDashboard() {
+      const user = await initNavbar("/dashboard.html");
+      renderFooter();
+      if (!user) {
+        window.location.href = "/login.html";
+        return;
+      }
+      if (user.role !== "ADMIN") {
+        window.location.href = "/shop.html";
+        return;
+      }
+
+      initScroll3DShowroom("showroom-3d-admin", {
+        heightClass: "h-[210px] sm:h-[250px]",
+      });
+
+      const [stats, orders] = await Promise.all([
+        apiFetch("/api/admin/stats"),
+        apiFetch("/api/admin/orders"),
+      ]);
+
+      document.getElementById("stat-total").textContent = stats.total_orders;
+      document.getElementById("stat-pending").textContent = stats.pending_orders;
+      document.getElementById("stat-confirmed").textContent = stats.confirmed_orders;
+      document.getElementById("stat-paid").textContent = stats.paid_orders;
+      document.getElementById("stat-delivered").textContent = stats.delivered_orders;
+      document.getElementById("stat-revenue").textContent = formatPrice(stats.revenue);
+
+      const tbody = document.getElementById("recent-orders-body");
+      if (orders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-8 text-center text-slate-500">No orders placed yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = orders
+        .slice(0, 8)
+        .map(
+          (o) => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-6 py-4 font-semibold">#${o.id}</td>
+            <td class="px-6 py-4">
+              <p class="font-medium text-slate-900">${escapeHtml(o.user_name)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(o.user_email)}</p>
+            </td>
+            <td class="px-6 py-4 text-slate-600">${o.items.map((i) => `${escapeHtml(i.brand)} ${escapeHtml(i.model)} (&times;${i.quantity})`).join(", ")}</td>
+            <td class="px-6 py-4 font-bold text-slate-900">${formatPrice(o.total)}</td>
+            <td class="px-6 py-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${statusBadgeClass(o.status)}">${escapeHtml(o.status)}</span>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

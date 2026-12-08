@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders | SOLEH AUTOS</title>
+  <link rel="stylesheet" href="/static/css/output.css?v=soleh2" />
+</head>
+<body class="min-h-screen flex flex-col bg-[#f3f4f6] text-slate-900">
+  <div id="navbar-root"></div>
+
+  <main class="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <div>
+        <p class="text-xs uppercase tracking-[0.22em] text-slate-500">Order Tracking</p>
+        <h1 class="font-serif italic font-bold text-3xl text-slate-900 mt-1">My Orders</h1>
+      </div>
+      <a href="/shop.html" class="px-5 py-2.5 rounded-lg bg-[#0b111e] text-white text-xs font-semibold hover:bg-[#1a243b] transition">
+        Browse Showroom
+      </a>
+    </div>
+
+    <div id="orders-list" class="space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">
+        Loading your orders...
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="/static/js/app.js?v=soleh6"></script>
+  <script>
+    async function loadOrders() {
+      const user = await initNavbar("/orders.html");
+      renderFooter();
+      if (!user) {
+        window.location.href = "/login.html";
+        return;
+      }
+
+      const container = document.getElementById("orders-list");
+      try {
+        const orders = await apiFetch("/api/orders");
+        if (orders.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+              <p class="text-slate-600 mb-4">You have not placed any vehicle orders yet.</p>
+              <a href="/shop.html" class="inline-block px-6 py-2.5 rounded-lg bg-[#0b111e] text-white text-sm font-semibold hover:bg-[#1a243b] transition">
+                Explore Showroom
+              </a>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = orders
+          .map((order) => {
+            const date = new Date(order.created_at).toLocaleString();
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-[#111318] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <p class="text-sm font-bold">Order #${order.id}</p>
+                    <p class="text-xs text-slate-400">${escapeHtml(date)}</p>
+                  </div>
+                  <div class="flex items-center gap-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold border ${statusBadgeClass(order.status)}">
+                      ${escapeHtml(order.status)}
+                    </span>
+                    <span class="text-base font-bold">${formatPrice(order.total)}</span>
+                  </div>
+                </div>
+
+                <div class="p-6 space-y-4">
+                  <div class="divide-y divide-slate-100">
+                    ${order.items
+                      .map(
+                        (item) => `
+                      <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                          <img
+                            src="${escapeHtml(item.image_url || FALLBACK_CAR_IMG)}"
+                            onerror="this.src='${FALLBACK_CAR_IMG}'"
+                            alt="${escapeHtml(item.brand)} ${escapeHtml(item.model)}"
+                            class="w-20 h-14 object-cover rounded-lg bg-slate-100"
+                          />
+                          <div>
+                            <p class="font-semibold text-sm text-slate-900">${escapeHtml(item.brand)} ${escapeHtml(item.model)}</p>
+                            <p class="text-xs text-slate-500">Qty: ${item.quantity} &times; ${formatPrice(item.price)}</p>
+                          </div>
+                        </div>
+                        <p class="text-sm font-bold text-slate-900">${formatPrice(item.price * item.quantity)}</p>
+                      </div>
+                    `
+                      )
+                      .join("")}
+                  </div>
+
+                  <div class="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
+                    <div><span class="font-semibold text-slate-800">Delivery Address:</span> ${escapeHtml(order.address)}</div>
+                    <div><span class="font-semibold text-slate-800">Contact Phone:</span> ${escapeHtml(order.phone)}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      } catch (err) {
+        container.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-6">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    loadOrders();
+  </script>
+</body>
+</html>

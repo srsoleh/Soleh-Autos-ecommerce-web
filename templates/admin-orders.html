@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Orders | SOLEH AUTOS Admin</title>
+  <link rel="stylesheet" href="/static/css/output.css?v=soleh2" />
+</head>
+<body class="min-h-screen flex flex-col bg-[#f3f4f6] text-slate-900">
+  <div id="navbar-root"></div>
+
+  <section class="bg-gradient-to-br from-[#111318] via-[#151922] to-[#1e2430] text-white py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-xs uppercase tracking-[0.25em] text-slate-400">Admin Console</p>
+        <h1 class="font-serif italic font-bold text-3xl mt-1">All Customer Orders</h1>
+      </div>
+      <a href="/dashboard.html" class="px-5 py-2.5 rounded-lg border border-white/40 text-xs font-semibold hover:bg-white hover:text-[#0b111e] transition">
+        &larr; Dashboard
+      </a>
+    </div>
+  </section>
+
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10">
+    <div id="orders-msg" class="hidden mb-6 rounded-lg px-4 py-3 text-sm"></div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-5 py-3.5">Order</th>
+              <th class="px-5 py-3.5">Customer</th>
+              <th class="px-5 py-3.5">Vehicles</th>
+              <th class="px-5 py-3.5">Contact &amp; Address</th>
+              <th class="px-5 py-3.5">Total</th>
+              <th class="px-5 py-3.5">Status</th>
+              <th class="px-5 py-3.5">Update</th>
+            </tr>
+          </thead>
+          <tbody id="admin-orders-body" class="divide-y divide-slate-100">
+            <tr><td colspan="7" class="px-6 py-8 text-center text-slate-500">Loading orders...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="/static/js/app.js?v=soleh6"></script>
+  <script>
+    function showOrderMsg(msg, isError = false) {
+      const box = document.getElementById("orders-msg");
+      box.textContent = msg;
+      box.className = isError
+        ? "mb-6 rounded-lg px-4 py-3 text-sm bg-red-50 border border-red-200 text-red-700"
+        : "mb-6 rounded-lg px-4 py-3 text-sm bg-emerald-50 border border-emerald-200 text-emerald-800";
+    }
+
+    async function loadAdminOrders() {
+      const orders = await apiFetch("/api/admin/orders");
+      const tbody = document.getElementById("admin-orders-body");
+
+      if (orders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-10 text-center text-slate-500">No orders found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = orders
+        .map(
+          (o) => `
+          <tr class="hover:bg-slate-50 align-top">
+            <td class="px-5 py-4">
+              <p class="font-bold">#${o.id}</p>
+              <p class="text-[11px] text-slate-400">${new Date(o.created_at).toLocaleDateString()}</p>
+            </td>
+            <td class="px-5 py-4">
+              <p class="font-semibold text-slate-900">${escapeHtml(o.user_name)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(o.user_email)}</p>
+            </td>
+            <td class="px-5 py-4 text-xs text-slate-700 space-y-1">
+              ${o.items.map((i) => `<p>${escapeHtml(i.brand)} ${escapeHtml(i.model)} &times; ${i.quantity}</p>`).join("")}
+            </td>
+            <td class="px-5 py-4 text-xs text-slate-600 max-w-xs">
+              <p class="font-medium text-slate-800">${escapeHtml(o.phone)}</p>
+              <p>${escapeHtml(o.address)}</p>
+            </td>
+            <td class="px-5 py-4 font-bold text-slate-900 whitespace-nowrap">${formatPrice(o.total)}</td>
+            <td class="px-5 py-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${statusBadgeClass(o.status)}">${escapeHtml(o.status)}</span>
+            </td>
+            <td class="px-5 py-4">
+              <div class="flex items-center gap-2">
+                <select id="status-${o.id}" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#0b111e]">
+                  <option value="PENDING" ${o.status === "PENDING" ? "selected" : ""}>Pending</option>
+                  <option value="CONFIRMED" ${o.status === "CONFIRMED" ? "selected" : ""}>Confirmed</option>
+                  <option value="PAID" ${o.status === "PAID" ? "selected" : ""}>Paid</option>
+                  <option value="DELIVERED" ${o.status === "DELIVERED" ? "selected" : ""}>Delivered</option>
+                  <option value="CANCELLED" ${o.status === "CANCELLED" ? "selected" : ""}>Cancelled</option>
+                </select>
+                <button
+                  type="button"
+                  data-id="${o.id}"
+                  class="save-status-btn px-3 py-1.5 rounded-lg bg-[#0b111e] text-white text-xs font-semibold hover:bg-[#1a243b] transition cursor-pointer"
+                >
+                  Save
+                </button>
+              </div>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+
+      document.querySelectorAll(".save-status-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const orderId = btn.dataset.id;
+          const statusVal = document.getElementById(`status-${orderId}`).value;
+          try {
+            await apiFetch(`/api/admin/orders/${orderId}`, {
+              method: "PUT",
+              body: JSON.stringify({ status: statusVal }),
+            });
+            showOrderMsg(`Order #${orderId} updated to ${statusVal}.`);
+            await loadAdminOrders();
+          } catch (err) {
+            showOrderMsg(err.message, true);
+          }
+        });
+      });
+    }
+
+    async function init() {
+      const user = await initNavbar("/admin-orders.html");
+      renderFooter();
+      if (!user) {
+        window.location.href = "/login.html";
+        return;
+      }
+      if (user.role !== "ADMIN") {
+        window.location.href = "/shop.html";
+        return;
+      }
+      await loadAdminOrders();
+    }
+
+    init();
+  </script>
+</body>
+</html>

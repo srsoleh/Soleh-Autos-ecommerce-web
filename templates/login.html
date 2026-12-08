@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | SOLEH AUTOS Luxury Showroom</title>
+  <link rel="stylesheet" href="/static/css/output.css?v=soleh2" />
+</head>
+<body class="min-h-screen flex flex-col bg-[#f3f4f6] text-slate-900">
+  <div id="navbar-root"></div>
+
+  <main class="flex-1 flex items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
+    <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-2 rounded-2xl overflow-hidden shadow-2xl border border-slate-200 bg-white">
+      <!-- Left Showroom Showcase Panel -->
+      <div class="relative bg-gradient-to-br from-[#111318] via-[#151922] to-[#1e2430] text-white p-8 sm:p-10 flex flex-col justify-between overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,rgba(230,57,70,0.14),transparent_60%)] pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <span class="inline-block text-[11px] uppercase tracking-[0.28em] text-[#f87171] mb-3">SOLEH AUTOS Private Collection</span>
+          <h1 class="font-serif italic font-bold text-3xl sm:text-4xl leading-tight mb-4">
+            Find Your<br />Dream Car
+          </h1>
+          <p class="text-sm text-slate-300 leading-relaxed max-w-sm">
+            Access our curated showroom of bespoke luxury grand tourers, electric icons, and flagship SUVs.
+          </p>
+        </div>
+
+        <div class="relative z-10 my-8 rounded-xl overflow-hidden border border-white/10 bg-[#181c24]">
+          <img
+            src="https://images.unsplash.com/photo-1631295868223-63265b40d9e4?auto=format&fit=crop&w=1000&q=80"
+            alt="SOLEH AUTOS Flagship Vehicle"
+            class="w-full h-52 object-cover"
+          />
+          <div class="px-4 py-3 flex items-center justify-between text-xs">
+            <span class="font-semibold text-white">Rolls-Royce Wraith</span>
+            <span class="text-slate-300">Showroom Ready</span>
+          </div>
+        </div>
+
+        <div class="relative z-10 grid grid-cols-3 gap-3 pt-4 border-t border-white/10 text-center">
+          <div>
+            <p class="text-lg font-bold">8+</p>
+            <p class="text-[11px] text-slate-400">Flagship Models</p>
+          </div>
+          <div>
+            <p class="text-lg font-bold">100%</p>
+            <p class="text-[11px] text-slate-400">Verified History</p>
+          </div>
+          <div>
+            <p class="text-lg font-bold">24/7</p>
+            <p class="text-[11px] text-slate-400">Concierge</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Auth Form Panel -->
+      <div class="p-8 sm:p-10 flex flex-col justify-center">
+        <div class="flex rounded-lg bg-slate-100 p-1 mb-6">
+          <button
+            id="tab-login"
+            type="button"
+            class="flex-1 py-2 text-sm font-semibold rounded-md bg-[#0b111e] text-white transition cursor-pointer"
+          >
+            Sign In
+          </button>
+          <button
+            id="tab-signup"
+            type="button"
+            class="flex-1 py-2 text-sm font-semibold rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer"
+          >
+            Sign Up
+          </button>
+        </div>
+
+        <div class="mb-5">
+          <h2 id="form-title" class="text-2xl font-bold text-slate-900">Welcome back</h2>
+          <p id="form-subtitle" class="text-sm text-slate-500 mt-1">Sign in with your @gmail.com account to enter.</p>
+        </div>
+
+        <div
+          id="auth-error"
+          class="hidden mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        ></div>
+
+        <form id="auth-form" class="space-y-4" novalidate>
+          <!-- Role Choice -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
+              Account Role
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                data-role="USER"
+                class="role-btn py-2.5 px-4 rounded-lg border-2 border-[#0b111e] bg-[#0b111e] text-white text-sm font-semibold transition cursor-pointer"
+              >
+                User
+              </button>
+              <button
+                type="button"
+                data-role="ADMIN"
+                class="role-btn py-2.5 px-4 rounded-lg border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:border-slate-400 transition cursor-pointer"
+              >
+                Admin
+              </button>
+            </div>
+          </div>
+
+          <!-- Full Name (Signup only) -->
+          <div id="name-group" class="hidden">
+            <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Full Name
+            </label>
+            <input
+              id="name"
+              type="text"
+              placeholder="Alex Mercer"
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b111e] focus:border-[#0b111e]"
+            />
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Gmail Address
+            </label>
+            <input
+              id="email"
+              type="email"
+              required
+              placeholder="name@gmail.com"
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b111e] focus:border-[#0b111e]"
+            />
+          </div>
+
+          <!-- Password -->
+          <div>
+            <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              required
+              placeholder="••••••••"
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b111e] focus:border-[#0b111e]"
+            />
+            <p class="mt-1.5 text-[11px] text-slate-500">
+              Must be 8+ characters with uppercase, lowercase, number, and special character.
+            </p>
+          </div>
+
+          <!-- Admin Secret Code (Signup + Admin only) -->
+          <div id="admin-code-group" class="hidden">
+            <label for="admin-code" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Admin Secret Code
+            </label>
+            <input
+              id="admin-code"
+              type="password"
+              placeholder="Enter ADMIN_CODE"
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b111e] focus:border-[#0b111e]"
+            />
+          </div>
+
+          <button
+            id="submit-btn"
+            type="submit"
+            class="w-full py-3 rounded-lg bg-[#0b111e] text-white text-sm font-semibold hover:bg-[#1a243b] transition cursor-pointer"
+          >
+            Sign In to Showroom
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="/static/js/app.js?v=soleh6"></script>
+  <script>
+    let mode = "login";
+    let selectedRole = "USER";
+
+    const tabLogin = document.getElementById("tab-login");
+    const tabSignup = document.getElementById("tab-signup");
+    const nameGroup = document.getElementById("name-group");
+    const adminCodeGroup = document.getElementById("admin-code-group");
+    const formTitle = document.getElementById("form-title");
+    const formSubtitle = document.getElementById("form-subtitle");
+    const submitBtn = document.getElementById("submit-btn");
+    const authError = document.getElementById("auth-error");
+    const roleBtns = document.querySelectorAll(".role-btn");
+
+    function showError(msg) {
+      authError.textContent = msg;
+      authError.classList.remove("hidden");
+    }
+
+    function clearError() {
+      authError.textContent = "";
+      authError.classList.add("hidden");
+    }
+
+    function syncUI() {
+      clearError();
+      if (mode === "login") {
+        tabLogin.className = "flex-1 py-2 text-sm font-semibold rounded-md bg-[#0b111e] text-white transition cursor-pointer";
+        tabSignup.className = "flex-1 py-2 text-sm font-semibold rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        nameGroup.classList.add("hidden");
+        adminCodeGroup.classList.add("hidden");
+        formTitle.textContent = "Welcome back";
+        formSubtitle.textContent = "Sign in with your @gmail.com account to enter.";
+        submitBtn.textContent = selectedRole === "ADMIN" ? "Sign In as Admin" : "Sign In to Showroom";
+      } else {
+        tabSignup.className = "flex-1 py-2 text-sm font-semibold rounded-md bg-[#0b111e] text-white transition cursor-pointer";
+        tabLogin.className = "flex-1 py-2 text-sm font-semibold rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        nameGroup.classList.remove("hidden");
+        if (selectedRole === "ADMIN") {
+          adminCodeGroup.classList.remove("hidden");
+        } else {
+          adminCodeGroup.classList.add("hidden");
+        }
+        formTitle.textContent = "Create your account";
+        formSubtitle.textContent = "Register with a valid @gmail.com email address.";
+        submitBtn.textContent = selectedRole === "ADMIN" ? "Create Admin Account" : "Create User Account";
+      }
+
+      roleBtns.forEach((btn) => {
+        const isActive = btn.dataset.role === selectedRole;
+        btn.className = isActive
+          ? "role-btn py-2.5 px-4 rounded-lg border-2 border-[#0b111e] bg-[#0b111e] text-white text-sm font-semibold transition cursor-pointer"
+          : "role-btn py-2.5 px-4 rounded-lg border-2 border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:border-slate-400 transition cursor-pointer";
+      });
+    }
+
+    tabLogin.addEventListener("click", () => {
+      mode = "login";
+      syncUI();
+    });
+
+    tabSignup.addEventListener("click", () => {
+      mode = "signup";
+      syncUI();
+    });
+
+    roleBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedRole = btn.dataset.role;
+        syncUI();
+      });
+    });
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const adminCode = document.getElementById("admin-code").value.trim();
+
+      if (mode === "signup" && name.length < 2) {
+        showError("Please enter your full name (at least 2 characters).");
+        return;
+      }
+
+      if (!validateGmail(email)) {
+        showError("Email must be a valid @gmail.com address.");
+        return;
+      }
+
+      const pwCheck = validatePassword(password);
+      if (!pwCheck.valid) {
+        showError(pwCheck.message);
+        return;
+      }
+
+      if (mode === "signup" && selectedRole === "ADMIN" && !adminCode) {
+        showError("Admin secret code is required for Admin sign up.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      try {
+        const endpoint = mode === "signup" ? "/api/auth/signup" : "/api/auth/login";
+        const body =
+          mode === "signup"
+            ? { name, email, password, role: selectedRole, admin_code: adminCode || null }
+            : { email, password, role: selectedRole };
+
+        const data = await apiFetch(endpoint, {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+        window.location.href = data.redirect;
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    initNavbar("/login.html");
+    renderFooter();
+    syncUI();
+  </script>
+</body>
+</html>

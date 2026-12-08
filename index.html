@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOLEH AUTOS | Luxury Car Dealership</title>
+  <link rel="stylesheet" href="./static/css/output.css?v=soleh2" />
+</head>
+<body class="min-h-screen bg-[#0b111e] text-white flex items-center justify-center p-6">
+  <div class="max-w-lg w-full bg-[#131b2e] border border-white/10 rounded-2xl p-8 shadow-2xl text-center">
+    <div class="inline-flex items-center gap-2.5 mb-5">
+      <svg class="w-8 h-8 text-white" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 16h3l4-7h15l6 5h9c2 0 3 1 3 3v2H4v-3z"/>
+        <circle cx="13" cy="19" r="3" fill="#131b2e" stroke="currentColor"/>
+        <circle cx="36" cy="19" r="3" fill="#131b2e" stroke="currentColor"/>
+      </svg>
+      <span class="text-sm font-bold tracking-[0.22em]">SOLEH AUTOS</span>
+    </div>
+
+    <h1 class="font-serif italic font-bold text-3xl mb-3">Showroom Launcher</h1>
+    <p id="status-text" class="text-sm text-slate-300 mb-6">
+      Connecting to SOLEH AUTOS backend server on <span class="font-mono text-white">http://localhost:8000</span>...
+    </p>
+
+    <div id="offline-box" class="hidden text-left bg-[#0b111e] border border-white/10 rounded-xl p-4 mb-6 text-xs text-slate-300 space-y-2">
+      <p class="font-semibold text-white">Start the backend server in your terminal:</p>
+      <code class="block bg-black/40 rounded px-3 py-2 text-sky-300 font-mono">uv run fastapi dev</code>
+      <p class="text-slate-400">or:</p>
+      <code class="block bg-black/40 rounded px-3 py-2 text-sky-300 font-mono">uv run uvicorn main:app --reload</code>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <button
+        id="retry-btn"
+        type="button"
+        class="px-6 py-2.5 rounded-lg bg-white text-[#0b111e] text-xs font-bold hover:bg-slate-200 transition cursor-pointer"
+      >
+        Open Showroom
+      </button>
+      <a
+        href="http://127.0.0.1:8000/login.html"
+        class="px-6 py-2.5 rounded-lg border border-white/40 text-xs font-semibold text-white hover:bg-white hover:text-[#0b111e] transition"
+      >
+        Open 127.0.0.1:8000
+      </a>
+    </div>
+  </div>
+
+  <script>
+    async function connectToShowroom() {
+      const statusText = document.getElementById("status-text");
+      const offlineBox = document.getElementById("offline-box");
+      if (window.location.port === "8000") {
+        window.location.replace("/login.html");
+        return;
+      }
+
+      const targets = ["http://127.0.0.1:8000", "http://localhost:8000"];
+      const checks = targets.map(async (base) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2000);
+        try {
+          const res = await fetch(`${base}/api/health`, {
+            mode: "cors",
+            signal: controller.signal,
+          });
+          if (res.ok) return base;
+        } finally {
+          clearTimeout(timer);
+        }
+        throw new Error("offline");
+      });
+
+      try {
+        const activeBase = await Promise.any(checks);
+        window.location.replace(`${activeBase}/login.html`);
+        return;
+      } catch {
+        // none responded
+      }
+
+      statusText.textContent = "Backend server is not running yet on port 8000.";
+      offlineBox.classList.remove("hidden");
+    }
+
+    document.getElementById("retry-btn").addEventListener("click", connectToShowroom);
+    connectToShowroom();
+  </script>
+</body>
+</html>
